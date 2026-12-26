@@ -1,0 +1,10 @@
+bin/
+obj/
+.vs/
+*.user
+
+# Local build output, which also holds personal macros and settings
+dist/
+Macros/
+reglages.json
+trusted.json

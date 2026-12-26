@@ -1,0 +1,52 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      # Actions are pinned to an exact commit, so nobody can change them behind our back.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      # Offline tests only: no simulated input, no window.
+      - run: dotnet run --project tests -c Release
+      - run: dotnet run --project tests -c Release --no-build -- --light
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: windows-latest
+    permissions:
+      contents: write      # create the release
+      id-token: write      # sign the build attestation
+      attestations: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Publish
+        run: dotnet publish src -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:ContinuousIntegrationBuild=true -p:Version="${GITHUB_REF_NAME#v}" -o out
+      - name: Checksum
+        run: cd out && sha256sum AutoClicker.exe | tee SHA256SUMS.txt
+      - name: Attest that this file was built here from this source
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: out/AutoClicker.exe
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" out/AutoClicker.exe out/SHA256SUMS.txt --verify-tag --title "AutoClicker ${GITHUB_REF_NAME#v}" --notes-file docs/release-notes.md

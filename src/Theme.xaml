@@ -1,0 +1,11 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <!-- One colour per action family, readable in light and dark themes -->
+ <SolidColorBrush x:Key="Family.Mouse" Color="#2F7FD6"/>
+ <SolidColorBrush x:Key="Family.Keyboard" Color="#9062D9"/>
+ <SolidColorBrush x:Key="Family.Wait" Color="#7C8794"/>
+ <SolidColorBrush x:Key="Family.Logic" Color="#C27A12"/>
+ <SolidColorBrush x:Key="Family.App" Color="#2E9461"/>
+ <SolidColorBrush x:Key="RecordBrush" Color="#D13438"/>
+ <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+</ResourceDictionary>
