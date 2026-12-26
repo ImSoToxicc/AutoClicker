@@ -30,7 +30,7 @@ public sealed class KeyBox : Button
         Unloaded += (_, _) => Cancel();
     }
 
-    void Render() => Content = _filter != null ? "Appuyer sur une touche…" : string.IsNullOrEmpty(Value) ? "Choisir une touche" : new KeyCaps { Keys = Value };
+    void Render() => Content = _filter != null ? T("Appuyer sur une touche…", "Press a key…") : string.IsNullOrEmpty(Value) ? T("Choisir une touche", "Choose a key") : new KeyCaps { Keys = Value };
 
     void Listen()
     {

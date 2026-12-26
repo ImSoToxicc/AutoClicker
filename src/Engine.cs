@@ -51,12 +51,12 @@ public static class Engine
             Step? at = null;
             try { work(cts.Token); }
             catch (OperationCanceledException) { }
-            catch (Exception e) { at = _player?.Current; error = e is MacroException ? e.Message : "Erreur inattendue : " + e.Message; }
+            catch (Exception e) { at = _player?.Current; error = e is MacroException ? e.Message : T("Erreur inattendue : ", "Unexpected error: ") + e.Message; }
             lock (Gate) { _cts = null; _player = null; Playing = null; State = EngineState.Idle; }
             cts.Dispose();
             Changed?.Invoke();
             Finished?.Invoke(error, at);
-        }) { IsBackground = true, Name = "Moteur", Priority = ThreadPriority.AboveNormal }.Start();
+        }) { IsBackground = true, Name = "Engine", Priority = ThreadPriority.AboveNormal }.Start();
         return true;
     }
 
@@ -128,7 +128,7 @@ public static class Engine
     static void RunClicker(ClickerConfig c, CancellationToken ct)
     {
         var keys = c.Target == ClickTarget.Key
-            ? Keys.Parse(c.Keys) ?? throw new MacroException("Choisir la touche à répéter.") : [];
+            ? Keys.Parse(c.Keys) ?? throw new MacroException(T("Choisir la touche à répéter.", "Choose the key to repeat.")) : [];
         var input = new Input();
         var random = new Random();
         using var clock = new Clock(ct);
@@ -183,7 +183,7 @@ public static class Engine
     {
         var front = GetForegroundWindow();
         if (Environment.IsPrivilegedProcess || front == 0 || !IsElevated(PidOf(front))) return;
-        Notice?.Invoke("L'application au premier plan tourne en administrateur : Windows bloque les actions simulées. "
-            + "Utiliser « Passer en administrateur » dans AutoClicker.");
+        Notice?.Invoke(T("L'application au premier plan tourne en administrateur : Windows bloque les actions simulées. Utiliser « Passer en administrateur » dans AutoClicker.",
+            "The application in front runs as administrator, so Windows blocks simulated input. Use \"Restart as administrator\" in AutoClicker."));
     }
 }

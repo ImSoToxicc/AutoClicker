@@ -12,7 +12,7 @@ public static class Picker
     public static async Task<(int X, int Y, string Color)?> Point(Window owner, string title)
     {
         var done = new TaskCompletionSource<(int, int)?>(TaskCreationOptions.RunContinuationsAsynchronously);
-        return await Session(owner, title, "clic pour valider, Échap pour annuler", done, e =>
+        return await Session(owner, title, T("clic pour valider, Échap pour annuler", "click to confirm, Esc to cancel"), done, e =>
         {
             if (e.Button == MouseButton.Left && e.Type == MouseEvent.Up) done.TrySetResult((e.X, e.Y));
             return e.Type != MouseEvent.Move;
@@ -27,7 +27,7 @@ public static class Picker
         (int X, int Y)? from = null;
         try
         {
-            var png = await Session(owner, "Entourer l'élément à reconnaître", "glisser avec la souris, Échap pour annuler", done, e =>
+            var png = await Session(owner, T("Entourer l'élément à reconnaître", "Draw a box around what to look for"), T("glisser avec la souris, Échap pour annuler", "drag with the mouse, Esc to cancel"), done, e =>
             {
                 if (e.Type == MouseEvent.Down && e.Button == MouseButton.Left) from = (e.X, e.Y);
                 else if (from is var (fx, fy))

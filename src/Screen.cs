@@ -17,11 +17,11 @@ public sealed record Bitmap32(int Width, int Height, uint[] Pixels)
         var bmp = CreateDIBSection(dc, ref info, 0, out var bits, 0, 0);
         try
         {
-            if (bmp == 0) throw new MacroException("Windows n'a pas pu capturer l'écran.");
+            if (bmp == 0) throw new MacroException(T("Windows n'a pas pu capturer l'écran.", "Windows could not capture the screen."));
             var old = SelectObject(dc, bmp);
             bool ok = BitBlt(dc, 0, 0, w, h, screen, x, y, 0x00CC0020);
             SelectObject(dc, old);
-            if (!ok) throw new MacroException("Windows a refusé la capture de l'écran (écran verrouillé ?).");
+            if (!ok) throw new MacroException(T("Windows a refusé la capture de l'écran (écran verrouillé ?).", "Windows refused to capture the screen (is it locked?)."));
             var pixels = new uint[w * h];
             new ReadOnlySpan<uint>((void*)bits, w * h).CopyTo(pixels);
             return new(w, h, pixels);

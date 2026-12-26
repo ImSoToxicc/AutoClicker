@@ -55,33 +55,33 @@ public sealed class Player : IDisposable
         for (int i = 0; i < steps.Count; i++)
         {
             var kind = steps[i].Kind;
-            MacroException Error(string m) => new($"Étape {i + 1} : {m}", i);
+            MacroException Error(string m) => new(T($"Étape {i + 1} : {m}", $"Step {i + 1}: {m}"), i);
             if (steps[i].Opens) open.Push(i);
             else if (kind == Kind.EndLoop)
             {
-                if (open.Count == 0 || steps[open.Peek()].Kind != Kind.Loop) throw Error("cette fin de boucle ne correspond à aucune boucle ouverte.");
+                if (open.Count == 0 || steps[open.Peek()].Kind != Kind.Loop) throw Error(T("cette fin de boucle ne correspond à aucune boucle ouverte.", "this end of loop does not match any open loop."));
                 int start = open.Pop();
                 jump[start] = i; jump[i] = start;
             }
             else if (kind == Kind.Else)
             {
-                if (open.Count == 0 || steps[open.Peek()].Kind is Kind.Loop or Kind.Else) throw Error("ce « Sinon » n'est pas dans une condition.");
+                if (open.Count == 0 || steps[open.Peek()].Kind is Kind.Loop or Kind.Else) throw Error(T("ce « Sinon » n'est pas dans une condition.", "this \"Otherwise\" is not inside a condition."));
                 jump[open.Pop()] = i;
                 open.Push(i);
             }
             else if (kind == Kind.EndIf)
             {
-                if (open.Count == 0 || steps[open.Peek()].Kind == Kind.Loop) throw Error("cette fin de condition ne correspond à aucune condition ouverte.");
+                if (open.Count == 0 || steps[open.Peek()].Kind == Kind.Loop) throw Error(T("cette fin de condition ne correspond à aucune condition ouverte.", "this end of condition does not match any open condition."));
                 jump[open.Pop()] = i;
             }
             else if (kind == Kind.Break)
             {
                 int loop = open.FirstOrDefault(o => steps[o].Kind == Kind.Loop, -1);
-                if (loop < 0) throw Error("« Sortir de la boucle » doit être placé dans une boucle.");
+                if (loop < 0) throw Error(T("« Sortir de la boucle » doit être placé dans une boucle.", "\"Leave the loop\" must be placed inside a loop."));
                 breaks.Add((i, loop));
             }
         }
-        if (open.Count > 0) throw new MacroException($"Étape {open.Peek() + 1} : il manque la fin de ce bloc.", open.Peek());
+        if (open.Count > 0) throw new MacroException(T($"Étape {open.Peek() + 1} : il manque la fin de ce bloc.", $"Step {open.Peek() + 1}: the end of this block is missing."), open.Peek());
         foreach (var (b, l) in breaks) jump[b] = jump[l];
         return jump;
     }
@@ -90,7 +90,7 @@ public sealed class Player : IDisposable
     public static void Check(IReadOnlyList<Step> steps)
     {
         var jump = Link(steps);
-        if (!steps.Any(s => s.Enabled)) throw new MacroException("La macro est vide. Enregistrer des actions ou ajouter une étape.");
+        if (!steps.Any(s => s.Enabled)) throw new MacroException(T("La macro est vide. Enregistrer des actions ou ajouter une étape.", "The macro is empty. Record some actions or add a step."));
         for (int i = 0; i < steps.Count; i++)
         {
             var s = steps[i];
@@ -166,7 +166,7 @@ public sealed class Player : IDisposable
     }
 
     void Pause(double ms) => _clock.Pause(ms / _speed);
-    static MacroException Fail(int i, string message) => new($"Étape {i + 1} : {message}", i);
+    static MacroException Fail(int i, string message) => new(T($"Étape {i + 1} : {message}", $"Step {i + 1}: {message}"), i);
 
     void Do(Step s, int i)
     {
@@ -217,30 +217,30 @@ public sealed class Player : IDisposable
                 break;
             case Kind.Wait: Pause(s.MaxMs > s.Ms ? _random.Next(s.Ms, s.MaxMs + 1) : s.Ms); break;
             case Kind.WaitColor:
-                if (PixelColor.Parse(s.Color) is null) throw Fail(i, $"« {s.Color} » n'est pas une couleur. Exemple attendu : #FF8800.");
-                Until(s, i, () => ColorOk(s) != s.Invert, s.Invert ? "la couleur est toujours là" : "la couleur n'est pas apparue");
+                if (PixelColor.Parse(s.Color) is null) throw Fail(i, T($"« {s.Color} » n'est pas une couleur. Exemple attendu : #FF8800.", $"\"{s.Color}\" is not a colour. Expected something like #FF8800."));
+                Until(s, i, () => ColorOk(s) != s.Invert, s.Invert ? T("la couleur est toujours là", "the colour is still there") : T("la couleur n'est pas apparue", "the colour did not appear"));
                 break;
             case Kind.WaitImage:
-                Until(s, i, () => Find(s, i) is not null != s.Invert, s.Invert ? "l'image est toujours visible" : "l'image est introuvable à l'écran");
+                Until(s, i, () => Find(s, i) is not null != s.Invert, s.Invert ? T("l'image est toujours visible", "the image is still visible") : T("l'image est introuvable à l'écran", "the image was not found on screen"));
                 break;
             case Kind.ClickImage:
                 (int X, int Y)? at = null;
-                Until(s, i, () => (at = Find(s, i)) is not null, "l'image est introuvable à l'écran");
+                Until(s, i, () => (at = Find(s, i)) is not null, T("l'image est introuvable à l'écran", "the image was not found on screen"));
                 _input.MoveTo(at!.Value.X, at.Value.Y); Pause(15);
                 Click(s);
                 break;
             case Kind.Window: Activate(s, i); break;
             case Kind.Run:
-                if (string.IsNullOrWhiteSpace(s.Target)) throw Fail(i, "indiquer le programme, le fichier ou l'adresse à ouvrir.");
+                if (string.IsNullOrWhiteSpace(s.Target)) throw Fail(i, T("indiquer le programme, le fichier ou l'adresse à ouvrir.", "enter the program, file or address to open."));
                 try { Process.Start(new ProcessStartInfo(Environment.ExpandEnvironmentVariables(s.Target), s.Args) { UseShellExecute = true })?.Dispose(); }
-                catch (Exception e) when (e is Win32Exception or InvalidOperationException or System.IO.FileNotFoundException) { throw Fail(i, $"impossible d'ouvrir « {s.Target} ». {e.Message}"); }
+                catch (Exception e) when (e is Win32Exception or InvalidOperationException or System.IO.FileNotFoundException) { throw Fail(i, T($"impossible d'ouvrir « {s.Target} ». {e.Message}", $"could not open \"{s.Target}\". {e.Message}")); }
                 _clock.Reset();
                 break;
         }
     }
 
     static int[] KeysOf(Step s, int i) =>
-        Keys.Parse(s.Keys) ?? throw Fail(i, s.Keys == "" ? "aucune touche choisie." : $"touche inconnue : « {s.Keys} ».");
+        Keys.Parse(s.Keys) ?? throw Fail(i, s.Keys == "" ? T("aucune touche choisie.", "no key chosen.") : T($"touche inconnue : « {s.Keys} ».", $"unknown key: \"{s.Keys}\"."));
 
     /// <summary>Presses a combination, with the auto-repeat of a real keyboard if it is held long enough.</summary>
     void Press(int[] keys, int hold)
@@ -310,10 +310,10 @@ public sealed class Player : IDisposable
 
     (int X, int Y)? Find(Step s, int i)
     {
-        if (s.Image == "") throw Fail(i, "aucune image choisie. Capturer la zone à reconnaître.");
+        if (s.Image == "") throw Fail(i, T("aucune image choisie. Capturer la zone à reconnaître.", "no image chosen. Capture the area to look for."));
         if (!_patterns.TryGetValue(s.Image, out var p))
             try { _patterns[s.Image] = p = new(Bitmap32.FromPng(s.Image)); }
-            catch (Exception e) when (e is FormatException or NotSupportedException or System.IO.IOException) { throw Fail(i, "l'image enregistrée est illisible. La capturer à nouveau."); }
+            catch (Exception e) when (e is FormatException or NotSupportedException or System.IO.IOException) { throw Fail(i, T("l'image enregistrée est illisible. La capturer à nouveau.", "the saved image cannot be read. Capture it again.")); }
         return p.FindOnScreen(s.Tolerance);
     }
 
@@ -323,7 +323,7 @@ public sealed class Player : IDisposable
         double start = _clock.Now;
         while (!done())
         {
-            if (s.TimeoutMs > 0 && _clock.Now - start >= s.TimeoutMs) throw Fail(i, $"{otherwise} après {Step.Duration(s.TimeoutMs)}.");
+            if (s.TimeoutMs > 0 && _clock.Now - start >= s.TimeoutMs) throw Fail(i, otherwise + T(" après ", " after ") + Step.Duration(s.TimeoutMs) + ".");
             _clock.Reset();
             _clock.Pause(50);
         }
@@ -332,10 +332,10 @@ public sealed class Player : IDisposable
 
     void Activate(Step s, int i)
     {
-        if (string.IsNullOrWhiteSpace(s.Target)) throw Fail(i, "indiquer une partie du titre de la fenêtre.");
+        if (string.IsNullOrWhiteSpace(s.Target)) throw Fail(i, T("indiquer une partie du titre de la fenêtre.", "enter part of the window title."));
         nint hwnd = 0;
-        Until(s, i, () => (hwnd = FindWindow(s.Target)) != 0, $"aucune fenêtre ouverte dont le titre contient « {s.Target} »");
-        Until(new() { TimeoutMs = 3000 }, i, () => Focus(hwnd), $"Windows a refusé de passer « {s.Target} » au premier plan");
+        Until(s, i, () => (hwnd = FindWindow(s.Target)) != 0, T($"aucune fenêtre ouverte dont le titre contient « {s.Target} »", $"no open window with \"{s.Target}\" in its title"));
+        Until(new() { TimeoutMs = 3000 }, i, () => Focus(hwnd), T($"Windows a refusé de passer « {s.Target} » au premier plan", $"Windows refused to bring \"{s.Target}\" forward"));
         _clock.Pause(80);
     }
 

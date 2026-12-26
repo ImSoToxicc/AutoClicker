@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.IO;
 using System.Windows;
 
@@ -9,16 +8,8 @@ public partial class App : Application
     static Mutex? _single;
     static EventWaitHandle? _show;
 
-    /// <summary>The interface is in French, so numbers are too, whatever the language of Windows.</summary>
-    public static void SpeakFrench()
-    {
-        var french = CultureInfo.GetCultureInfo("fr-FR");
-        CultureInfo.CurrentCulture = CultureInfo.DefaultThreadCurrentCulture = french;
-    }
-
     protected override void OnStartup(StartupEventArgs e)
     {
-        SpeakFrench();
         base.OnStartup(e);
         DispatcherUnhandledException += (_, x) =>
         {
@@ -28,6 +19,7 @@ public partial class App : Application
             if (MainWindow is not { IsLoaded: true }) Shutdown(1); // startup failed: do not linger in the background
         };
 
+        Lang.Use(Store.LoadSettings().Language);
         if (e.Args.Length >= 2 && e.Args[0] == "--play") { PlayAndExit(e.Args[1]); return; }
 
         _single = new Mutex(false, "AutoClicker.SingleInstance");
@@ -49,6 +41,7 @@ public partial class App : Application
         catch (AbandonedMutexException) { }
         catch (UnauthorizedAccessException) { }
 
+        Lang.Use(Store.LoadSettings().Language); // read again: after a restart, the old instance has only just saved it
         Hooks.Start();
         var window = new MainWindow();
         MainWindow = window;
@@ -77,7 +70,7 @@ public partial class App : Application
         Macro macro;
         try { macro = Store.Load(File.Exists(nameOrFile) ? nameOrFile : Store.FileOf(nameOrFile)); }
         catch (Exception x) when (x is IOException or System.Text.Json.JsonException or UnauthorizedAccessException)
-        { Quit($"Impossible de lire la macro « {nameOrFile} ». {x.Message}"); return; }
+        { Quit(T($"Impossible de lire la macro « {nameOrFile} ». {x.Message}", $"Could not read the macro \"{nameOrFile}\". {x.Message}")); return; }
 
         if (!macro.Trusted)
         {
@@ -96,7 +89,7 @@ public partial class App : Application
         };
         Hooks.Start();
         Engine.Finished += (error, _) => Dispatcher.BeginInvoke(() => { overlay.Close(); Quit(error); });
-        overlay.Say($"Lecture de « {macro.Name} »", stopName + " pour arrêter", false);
+        overlay.Say(T($"Lecture de « {macro.Name} »", $"Playing \"{macro.Name}\""), T($"{stopName} pour arrêter", $"{stopName} to stop"), false);
         Engine.PlayMacro(macro);
     }
 
@@ -107,12 +100,12 @@ public partial class App : Application
         base.OnExit(e);
     }
 
-    /// <summary>Restarts the program with administrator rights. False if the user declines.</summary>
-    public static bool RestartElevated()
+    /// <summary>Restarts the program, with administrator rights if asked. False if the user declines.</summary>
+    public static bool Restart(bool elevated)
     {
         try
         {
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!, "--restart") { UseShellExecute = true, Verb = "runas" });
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!, "--restart") { UseShellExecute = true, Verb = elevated ? "runas" : "" });
         }
         catch (System.ComponentModel.Win32Exception) { return false; }
         Current.Shutdown();

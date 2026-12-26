@@ -20,10 +20,10 @@ static partial class Program
     static int Main(string[] args)
     {
         Console.OutputEncoding = System.Text.Encoding.UTF8;
-        App.SpeakFrench();
+        Lang.Use(args.Contains("--english") ? "en" : "fr");
         if (args is ["--target"]) { Target.Run(TargetTitle); return 0; }
         if (args.Contains("--live")) Live(); // never by default
-        else { Pure(); Offline(); Ui(args.FirstOrDefault(a => a.StartsWith("--images="))?[9..], args.Contains("--light")); }
+        else { if (!Lang.English) { Pure(); Offline(); } Ui(args.FirstOrDefault(a => a.StartsWith("--images="))?[9..], args.Contains("--light")); }
         Console.WriteLine(_failed == 0 ? "\nTout est bon." : $"\n{_failed} échec(s).");
         return _failed;
     }
@@ -44,6 +44,11 @@ static partial class Program
             Check("touches : " + t, Keys.Parse(t) is { } k && Keys.Format(k) == t, Keys.Parse(t) is { } g ? Keys.Format(g) : "null");
         for (int vk = 0xBA; vk <= 0xDF; vk++)
             if (!Keys.Name(vk).StartsWith("Touche")) Check($"ponctuation {Keys.Name(vk)}", Keys.Parse(Keys.Format([Keys.LCtrl, vk])) is [Keys.LCtrl, var b] && Keys.Name(b) == Keys.Name(vk));
+        foreach (var t in new[] { "Ctrl + Maj + Suppr", "Échap", "Page préc.", "Num Entrée", "Verr maj", "Win droite + Gauche", "Touche 0xF0" })
+        {
+            Lang.Use("en"); var english = Keys.Localize(t);
+            Lang.Use("fr"); Check($"touches d'une langue à l'autre : {t} = {english}", english != t && Keys.Localize(english) == t);
+        }
         Check("touche inconnue refusée", Keys.Parse("Ctrl + Zorglub") is null);
 
         var back = Json.Read<Step>(Json.Write(new Step { Kind = Kind.Loop, Count = 0 }))!;

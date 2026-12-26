@@ -12,7 +12,7 @@ public static class Keys
     public const int Escape = 0x1B, NumEnter = 0x10D;
     const string Sep = " + ";
 
-    static readonly Dictionary<int, string> Names = new()
+    static readonly Dictionary<int, string> French = new()
     {
         [LCtrl] = "Ctrl", [RCtrl] = "Ctrl droite", [LShift] = "Maj", [RShift] = "Maj droite",
         [LAlt] = "Alt", [RAlt] = "AltGr", [LWin] = "Win", [RWin] = "Win droite",
@@ -27,6 +27,23 @@ public static class Keys
         [0xAD] = "Muet", [0xAE] = "Volume -", [0xAF] = "Volume plus",
         [0xB0] = "Piste suiv.", [0xB1] = "Piste préc.", [0xB2] = "Média stop", [0xB3] = "Lecture/pause",
     };
+    static readonly Dictionary<int, string> EnglishNames = new()
+    {
+        [LCtrl] = "Ctrl", [RCtrl] = "Right Ctrl", [LShift] = "Shift", [RShift] = "Right Shift",
+        [LAlt] = "Alt", [RAlt] = "AltGr", [LWin] = "Win", [RWin] = "Right Win",
+        [0x05] = "Mouse 4", [0x06] = "Mouse 5",
+        [0x08] = "Backspace", [0x09] = "Tab", [0x0D] = "Enter", [NumEnter] = "Num Enter", [0x13] = "Pause",
+        [0x14] = "Caps Lock", [0x1B] = "Esc", [0x20] = "Space", [0x21] = "Page Up", [0x22] = "Page Down",
+        [0x23] = "End", [0x24] = "Home", [0x25] = "Left", [0x26] = "Up", [0x27] = "Right", [0x28] = "Down",
+        [0x2C] = "Print Screen", [0x2D] = "Insert", [0x2E] = "Delete", [0x5D] = "Menu",
+        [0x6A] = "Num *", [0x6B] = "Num plus", [0x6D] = "Num -", [0x6E] = "Num .", [0x6F] = "Num /",
+        [0x90] = "Num Lock", [0x91] = "Scroll Lock",
+        [0xA6] = "Browser Back", [0xA7] = "Browser Forward",
+        [0xAD] = "Mute", [0xAE] = "Volume -", [0xAF] = "Volume plus",
+        [0xB0] = "Next Track", [0xB1] = "Previous Track", [0xB2] = "Stop Media", [0xB3] = "Play/Pause",
+    };
+    static Dictionary<int, string> Names => English ? EnglishNames : French;
+
     static readonly Dictionary<string, int> Aliases = new(StringComparer.OrdinalIgnoreCase)
     {
         ["Shift"] = LShift, ["Control"] = LCtrl, ["Windows"] = LWin, ["Enter"] = 0x0D, ["Entree"] = 0x0D,
@@ -39,9 +56,12 @@ public static class Keys
 
     static Keys()
     {
-        for (int i = 1; i <= 24; i++) Names[0x6F + i] = "F" + i;
-        for (int i = 0; i <= 9; i++) { Names[0x30 + i] = i.ToString(); Names[0x60 + i] = "Num " + i; }
-        for (char c = 'A'; c <= 'Z'; c++) Names[c] = c.ToString();
+        foreach (var names in new[] { French, EnglishNames })
+        {
+            for (int i = 1; i <= 24; i++) names[0x6F + i] = "F" + i;
+            for (int i = 0; i <= 9; i++) { names[0x30 + i] = i.ToString(); names[0x60 + i] = "Num " + i; }
+            for (char c = 'A'; c <= 'Z'; c++) names[c] = c.ToString();
+        }
     }
 
     public static bool IsModifier(int code) => code is >= LShift and <= RAlt or LWin or RWin;
@@ -51,10 +71,13 @@ public static class Keys
     {
         if (Names.TryGetValue(code, out var n)) return n;
         var ch = (char)(Native.MapVirtualKeyExW((uint)code, 2, Native.GetKeyboardLayout(0)) & 0x7FFF);
-        return ch > ' ' ? char.ToUpper(ch).ToString() : "Touche 0x" + code.ToString("X2");
+        return ch > ' ' ? char.ToUpper(ch).ToString() : T("Touche 0x", "Key 0x") + code.ToString("X2");
     }
 
     public static string Format(IEnumerable<int> codes) => string.Join(Sep, codes.Select(Name));
+
+    /// <summary>Rewrites a combination saved in either language with the names of the current one.</summary>
+    public static string Localize(string? text) => Parse(text) is { } codes ? Format(codes) : text ?? "";
 
     /// <summary>Reads "Ctrl + C" (or "Ctrl+C"). Returns null if a key is unknown or the text is empty.</summary>
     public static int[]? Parse(string? text)
@@ -74,11 +97,13 @@ public static class Keys
     static int? Find(string name)
     {
         if (name.Length == 0) return null;
-        foreach (var (code, n) in Names)
-            if (n.Equals(name, StringComparison.OrdinalIgnoreCase)) return code;
+        // Files may have been written in the other language.
+        foreach (var names in new[] { French, EnglishNames })
+            foreach (var (code, n) in names)
+                if (n.Equals(name, StringComparison.OrdinalIgnoreCase)) return code;
         if (Aliases.TryGetValue(name, out var a)) return a;
-        if (name.StartsWith("Touche 0x", StringComparison.OrdinalIgnoreCase)
-            && int.TryParse(name[9..], NumberStyles.HexNumber, null, out var hex) && hex is > 0 and < 255) return hex;
+        if ((name.StartsWith("Touche 0x", StringComparison.OrdinalIgnoreCase) || name.StartsWith("Key 0x", StringComparison.OrdinalIgnoreCase))
+            && int.TryParse(name[(name.LastIndexOf('x') + 1)..], NumberStyles.HexNumber, null, out var hex) && hex is > 0 and < 255) return hex;
         // Punctuation keys: their name depends on the keyboard layout.
         for (int vk = 0xBA; vk <= 0xE2; vk++)
             if (Name(vk).Equals(name, StringComparison.OrdinalIgnoreCase)) return vk;

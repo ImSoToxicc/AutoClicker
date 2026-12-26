@@ -102,11 +102,11 @@
     <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
 
     <Button x:Name="AdminButton" HorizontalAlignment="Right" VerticalAlignment="Top" Panel.ZIndex="1" Click="Admin_Click"
-            Content="Passer en administrateur" ToolTip="Nécessaire seulement pour agir sur les applications lancées en administrateur"/>
+            Content="{l:T 'Passer en administrateur', 'Restart as administrator'}" ToolTip="{l:T 'Nécessaire seulement pour agir sur les applications lancées en administrateur', 'Only needed to act on applications running as administrator'}"/>
 
     <TabControl x:Name="Tabs" ItemContainerStyle="{StaticResource Tab}" BorderThickness="0" Padding="0">
       <!-- ───────── Auto-clicker ───────── -->
-      <TabItem Header="Auto-clic">
+      <TabItem Header="{l:T 'Auto-clic', 'Auto-clicker'}">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <Grid>
           <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="1080"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -126,54 +126,54 @@
               <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="28"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
 
               <StackPanel>
-                <TextBlock Text="Répéter" Style="{StaticResource Section}"/>
+                <TextBlock Text="{l:T 'Répéter', 'Repeat'}" Style="{StaticResource Section}"/>
                 <StackPanel Orientation="Horizontal">
-                  <RadioButton Content="un clic" Width="110" GroupName="target" IsChecked="{Binding Target, Converter={StaticResource Is}, ConverterParameter=Mouse}"/>
+                  <RadioButton Content="{l:T 'un clic', 'a click'}" Width="110" GroupName="target" IsChecked="{Binding Target, Converter={StaticResource Is}, ConverterParameter=Mouse}"/>
                   <ComboBox x:Name="ClickButton" Width="120" DisplayMemberPath="Value" SelectedValuePath="Key" SelectedValue="{Binding Button}"/>
                   <ComboBox x:Name="ClickCount" Width="120" Margin="8,0,0,0" DisplayMemberPath="Value" SelectedValuePath="Key" SelectedValue="{Binding Count}"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                  <RadioButton Content="une touche" Width="110" GroupName="target" IsChecked="{Binding Target, Converter={StaticResource Is}, ConverterParameter=Key}"/>
+                  <RadioButton Content="{l:T 'une touche', 'a key'}" Width="110" GroupName="target" IsChecked="{Binding Target, Converter={StaticResource Is}, ConverterParameter=Key}"/>
                   <l:KeyBox Value="{Binding Keys}"/>
                 </StackPanel>
               </StackPanel>
 
               <StackPanel Grid.Column="2">
-                <TextBlock Text="Rythme" Style="{StaticResource Section}"/>
+                <TextBlock Text="{l:T 'Rythme', 'Pace'}" Style="{StaticResource Section}"/>
                 <StackPanel Orientation="Horizontal">
-                  <TextBlock Text="toutes les" Width="86" VerticalAlignment="Center"/>
+                  <TextBlock Text="{l:T 'toutes les', 'every'}" Width="86" VerticalAlignment="Center"/>
                   <TextBox Width="90" Text="{Binding IntervalMs, Converter={StaticResource Num}, UpdateSourceTrigger=PropertyChanged}"/>
-                  <TextBlock Text="ms, à" Margin="8,0" VerticalAlignment="Center"/>
+                  <TextBlock Text="{l:T 'ms, à', 'ms, give or take'}" Margin="8,0" VerticalAlignment="Center"/>
                   <TextBox Width="70" Text="{Binding JitterMs, Converter={StaticResource Num}, UpdateSourceTrigger=PropertyChanged}"/>
-                  <TextBlock Text="ms près" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                  <TextBlock Text="{l:T 'ms près', 'ms'}" Margin="8,0,0,0" VerticalAlignment="Center"/>
                 </StackPanel>
                 <StackPanel x:Name="Speeds" Orientation="Horizontal" Margin="86,8,0,0"/>
               </StackPanel>
 
               <StackPanel Grid.Row="2">
-                <TextBlock Text="Endroit" Style="{StaticResource Section}"/>
-                <RadioButton Content="sous le curseur, où qu'il soit" GroupName="where" IsChecked="{Binding Fixed, Converter={StaticResource Is}, ConverterParameter=False}"/>
+                <TextBlock Text="{l:T 'Endroit', 'Place'}" Style="{StaticResource Section}"/>
+                <RadioButton Content="{l:T 'sous le curseur, où qu\'il soit', 'under the cursor, wherever it is'}" GroupName="where" IsChecked="{Binding Fixed, Converter={StaticResource Is}, ConverterParameter=False}"/>
                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                  <RadioButton Content="toujours en" GroupName="where" Width="110" IsChecked="{Binding Fixed, Converter={StaticResource Is}, ConverterParameter=True}"/>
+                  <RadioButton Content="{l:T 'toujours en', 'always at'}" GroupName="where" Width="110" IsChecked="{Binding Fixed, Converter={StaticResource Is}, ConverterParameter=True}"/>
                   <TextBox Width="70" Text="{Binding X, Converter={StaticResource Num}}"/>
                   <TextBlock Text="×" Margin="6,0" VerticalAlignment="Center"/>
                   <TextBox Width="70" Text="{Binding Y, Converter={StaticResource Num}}"/>
-                  <Button Content="Choisir à l'écran" Margin="8,0,0,0" Click="PickClicker_Click"/>
+                  <Button Content="{l:T 'Choisir à l\'écran', 'Pick on screen'}" Margin="8,0,0,0" Click="PickClicker_Click"/>
                 </StackPanel>
               </StackPanel>
 
               <StackPanel Grid.Row="2" Grid.Column="2">
-                <TextBlock Text="Départ et arrêt" Style="{StaticResource Section}"/>
+                <TextBlock Text="{l:T 'Départ et arrêt', 'Start and stop'}" Style="{StaticResource Section}"/>
                 <StackPanel Orientation="Horizontal">
-                  <TextBlock Text="raccourci" Width="86" VerticalAlignment="Center"/>
+                  <TextBlock Text="{l:T 'raccourci', 'shortcut'}" Width="86" VerticalAlignment="Center"/>
                   <l:KeyBox x:Name="ClickerHotkey" ForHotkey="True"/>
                 </StackPanel>
-                <RadioButton Margin="86,8,0,0" Content="un appui démarre, un autre arrête" GroupName="mode" IsChecked="{Binding Mode, Converter={StaticResource Is}, ConverterParameter=Toggle}"/>
-                <RadioButton Margin="86,2,0,0" Content="actif tant que la touche est maintenue" GroupName="mode" IsChecked="{Binding Mode, Converter={StaticResource Is}, ConverterParameter=Hold}"/>
+                <RadioButton Margin="86,8,0,0" Content="{l:T 'un appui démarre, un autre arrête', 'press to start, press again to stop'}" GroupName="mode" IsChecked="{Binding Mode, Converter={StaticResource Is}, ConverterParameter=Toggle}"/>
+                <RadioButton Margin="86,2,0,0" Content="{l:T 'actif tant que la touche est maintenue', 'runs while the key is held'}" GroupName="mode" IsChecked="{Binding Mode, Converter={StaticResource Is}, ConverterParameter=Hold}"/>
                 <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                  <TextBlock Text="arrêt après" Width="86" VerticalAlignment="Center"/>
+                  <TextBlock Text="{l:T 'arrêt après', 'stop after'}" Width="86" VerticalAlignment="Center"/>
                   <TextBox Width="90" Text="{Binding Limit, Converter={StaticResource Num}, UpdateSourceTrigger=PropertyChanged}"/>
-                  <TextBlock Text="répétitions (0 = jamais)" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                  <TextBlock Text="{l:T 'répétitions (0 = jamais)', 'repeats (0 = never)'}" VerticalAlignment="Center" Margin="8,0,0,0"/>
                 </StackPanel>
               </StackPanel>
             </Grid>
@@ -188,11 +188,11 @@
           <Grid.ColumnDefinitions><ColumnDefinition Width="210"/><ColumnDefinition Width="*"/><ColumnDefinition Width="306"/></Grid.ColumnDefinitions>
 
           <DockPanel Margin="0,0,16,0">
-            <Button DockPanel.Dock="Top" Content="Nouvelle macro" Margin="0,2,0,10" HorizontalAlignment="Stretch" Click="NewMacro_Click"/>
+            <Button DockPanel.Dock="Top" Content="{l:T 'Nouvelle macro', 'New macro'}" Margin="0,2,0,10" HorizontalAlignment="Stretch" Click="NewMacro_Click"/>
             <UniformGrid DockPanel.Dock="Bottom" Rows="1" Margin="0,8,0,0">
-              <Button x:Name="RenameButton" Style="{StaticResource ToolButton}" Width="NaN" HorizontalAlignment="Stretch" Margin="0" Content="&#xE8AC;" ToolTip="Renommer la macro (F2)" AutomationProperties.Name="Renommer la macro" Click="Rename_Click"/>
-              <Button x:Name="DuplicateButton" Style="{StaticResource ToolButton}" Width="NaN" HorizontalAlignment="Stretch" Margin="0" Content="&#xE8C8;" ToolTip="Dupliquer la macro" AutomationProperties.Name="Dupliquer la macro" Click="Duplicate_Click"/>
-              <Button x:Name="DeleteMacroButton" Style="{StaticResource ToolButton}" Width="NaN" HorizontalAlignment="Stretch" Margin="0" Content="&#xE74D;" ToolTip="Supprimer la macro" AutomationProperties.Name="Supprimer la macro" Click="DeleteMacro_Click"/>
+              <Button x:Name="RenameButton" Style="{StaticResource ToolButton}" Width="NaN" HorizontalAlignment="Stretch" Margin="0" Content="&#xE8AC;" ToolTip="{l:T 'Renommer la macro (F2)', 'Rename the macro (F2)'}" AutomationProperties.Name="{l:T 'Renommer la macro', 'Rename the macro'}" Click="Rename_Click"/>
+              <Button x:Name="DuplicateButton" Style="{StaticResource ToolButton}" Width="NaN" HorizontalAlignment="Stretch" Margin="0" Content="&#xE8C8;" ToolTip="{l:T 'Dupliquer la macro', 'Duplicate the macro'}" AutomationProperties.Name="{l:T 'Dupliquer la macro', 'Duplicate the macro'}" Click="Duplicate_Click"/>
+              <Button x:Name="DeleteMacroButton" Style="{StaticResource ToolButton}" Width="NaN" HorizontalAlignment="Stretch" Margin="0" Content="&#xE74D;" ToolTip="{l:T 'Supprimer la macro', 'Delete the macro'}" AutomationProperties.Name="{l:T 'Supprimer la macro', 'Delete the macro'}" Click="DeleteMacro_Click"/>
             </UniformGrid>
             <ListBox x:Name="MacroList" SelectionChanged="MacroList_SelectionChanged" HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled" MouseDoubleClick="MacroList_DoubleClick" KeyDown="MacroList_KeyDown">
               <ListBox.ItemTemplate>
@@ -217,14 +217,14 @@
                     <TextBlock x:Name="RecordText"/>
                   </StackPanel>
                 </Button>
-                <Button Margin="8,0,0,0" Content="Ajouter une étape" Click="Add_Click"/>
+                <Button Margin="8,0,0,0" Content="{l:T 'Ajouter une étape', 'Add a step'}" Click="Add_Click"/>
               </StackPanel>
               <StackPanel Orientation="Horizontal" Margin="4,0,0,4">
-                <Button Style="{StaticResource ToolButton}" Content="&#xE70E;" ToolTip="Monter (Alt + Haut)" AutomationProperties.Name="Monter" Click="Up_Click"/>
-                <Button Style="{StaticResource ToolButton}" Content="&#xE70D;" ToolTip="Descendre (Alt + Bas)" AutomationProperties.Name="Descendre" Click="Down_Click"/>
-                <Button Style="{StaticResource ToolButton}" Content="&#xE7A7;" ToolTip="Annuler (Ctrl + Z)" AutomationProperties.Name="Annuler" Click="Undo_Click"/>
-                <Button Style="{StaticResource ToolButton}" Content="&#xE7A6;" ToolTip="Rétablir (Ctrl + Y)" AutomationProperties.Name="Rétablir" Click="Redo_Click"/>
-                <Button Style="{StaticResource ToolButton}" Content="&#xE74D;" ToolTip="Supprimer les étapes (Suppr)" AutomationProperties.Name="Supprimer les étapes" Click="Delete_Click"/>
+                <Button Style="{StaticResource ToolButton}" Content="&#xE70E;" ToolTip="{l:T 'Monter (Alt + Haut)', 'Move up (Alt + Up)'}" AutomationProperties.Name="{l:T 'Monter', 'Move up'}" Click="Up_Click"/>
+                <Button Style="{StaticResource ToolButton}" Content="&#xE70D;" ToolTip="{l:T 'Descendre (Alt + Bas)', 'Move down (Alt + Down)'}" AutomationProperties.Name="{l:T 'Descendre', 'Move down'}" Click="Down_Click"/>
+                <Button Style="{StaticResource ToolButton}" Content="&#xE7A7;" ToolTip="{l:T 'Annuler (Ctrl + Z)', 'Undo (Ctrl + Z)'}" AutomationProperties.Name="{l:T 'Annuler', 'Undo'}" Click="Undo_Click"/>
+                <Button Style="{StaticResource ToolButton}" Content="&#xE7A6;" ToolTip="{l:T 'Rétablir (Ctrl + Y)', 'Redo (Ctrl + Y)'}" AutomationProperties.Name="{l:T 'Rétablir', 'Redo'}" Click="Redo_Click"/>
+                <Button Style="{StaticResource ToolButton}" Content="&#xE74D;" ToolTip="{l:T 'Supprimer les étapes (Suppr)', 'Delete the steps (Delete)'}" AutomationProperties.Name="{l:T 'Supprimer les étapes', 'Delete the steps'}" Click="Delete_Click"/>
               </StackPanel>
             </WrapPanel>
 
@@ -236,14 +236,14 @@
             <TextBlock x:Name="Trouble" DockPanel.Dock="Bottom" Margin="0,10,0,0" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource SystemFillColorCautionBrush}" Visibility="Collapsed"/>
             <Border DockPanel.Dock="Bottom" Padding="0,10,0,0">
               <WrapPanel x:Name="MacroOptions">
-                <TextBlock Text="Jouer" VerticalAlignment="Center"/>
-                <TextBox Width="64" Margin="8,0" Text="{Binding Repeat, Converter={StaticResource Num}, UpdateSourceTrigger=PropertyChanged}" ToolTip="0 = sans fin"/>
-                <TextBlock Text="fois (0 = sans fin), vitesse ×" VerticalAlignment="Center"/>
-                <TextBox Width="60" Margin="8,0,16,0" Text="{Binding Speed, Converter={StaticResource Num}}" ToolTip="2 = deux fois plus vite, 0,5 = deux fois moins vite"/>
+                <TextBlock Text="{l:T 'Jouer', 'Play'}" VerticalAlignment="Center"/>
+                <TextBox Width="64" Margin="8,0" Text="{Binding Repeat, Converter={StaticResource Num}, UpdateSourceTrigger=PropertyChanged}" ToolTip="{l:T '0 = sans fin', '0 = endless'}"/>
+                <TextBlock Text="{l:T 'fois (0 = sans fin), vitesse ×', 'times (0 = endless), speed ×'}" VerticalAlignment="Center"/>
+                <TextBox Width="60" Margin="8,0,16,0" Text="{Binding Speed, Converter={StaticResource Num}}" ToolTip="{l:T '2 = deux fois plus vite, 0,5 = deux fois moins vite', '2 = twice as fast, 0.5 = half as fast'}"/>
                 <StackPanel Orientation="Horizontal">
-                  <TextBlock Text="Raccourci" VerticalAlignment="Center"/>
+                  <TextBlock Text="{l:T 'Raccourci', 'Shortcut'}" VerticalAlignment="Center"/>
                   <l:KeyBox x:Name="MacroHotkey" ForHotkey="True" Margin="8,0,0,0" Value="{Binding Hotkey}"/>
-                  <Button x:Name="ClearHotkey" Style="{StaticResource ToolButton}" Content="&#xE711;" FontSize="11" Width="28" ToolTip="Retirer le raccourci" AutomationProperties.Name="Retirer le raccourci" Click="ClearHotkey_Click"/>
+                  <Button x:Name="ClearHotkey" Style="{StaticResource ToolButton}" Content="&#xE711;" FontSize="11" Width="28" ToolTip="{l:T 'Retirer le raccourci', 'Remove the shortcut'}" AutomationProperties.Name="{l:T 'Retirer le raccourci', 'Remove the shortcut'}" Click="ClearHotkey_Click"/>
                 </StackPanel>
               </WrapPanel>
             </Border>
@@ -263,7 +263,7 @@
               <!-- Where the dragged step will land -->
               <Border x:Name="DropLine" Height="3" CornerRadius="1.5" Margin="8,0" VerticalAlignment="Top" IsHitTestVisible="False" Visibility="Collapsed" Background="{DynamicResource AccentFillColorDefaultBrush}"/>
               <StackPanel x:Name="EmptyHint" VerticalAlignment="Center" MaxWidth="340" IsHitTestVisible="False">
-                <TextBlock Text="Cette macro est vide" FontSize="18" FontWeight="SemiBold" TextAlignment="Center"/>
+                <TextBlock Text="{l:T 'Cette macro est vide', 'This macro is empty'}" FontSize="18" FontWeight="SemiBold" TextAlignment="Center"/>
                 <TextBlock x:Name="EmptyText" Margin="0,8,0,0" TextAlignment="Center" Style="{StaticResource Secondary}"/>
               </StackPanel>
             </Grid>
@@ -278,22 +278,27 @@
       </TabItem>
 
       <!-- ───────── Settings ───────── -->
-      <TabItem Header="Réglages">
+      <TabItem Header="{l:T 'Réglages', 'Settings'}">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
           <StackPanel x:Name="SettingsForm" Margin="8,16,8,16" MaxWidth="640" HorizontalAlignment="Left">
-            <TextBlock Text="Raccourcis, actifs dans toutes les applications" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8"/>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,24">
+              <!-- Named in both languages, to be found by whoever does not read the current one -->
+              <TextBlock Text="Langue / Language" Width="300" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+              <ComboBox x:Name="LanguageBox" Width="130" DisplayMemberPath="Value" SelectedValuePath="Key" SelectionChanged="Language_Changed" AutomationProperties.Name="Langue / Language"/>
+            </StackPanel>
+            <TextBlock Text="{l:T 'Raccourcis, actifs dans toutes les applications', 'Shortcuts, active in every application'}" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8"/>
             <Grid x:Name="HotkeyGrid">
               <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
             </Grid>
-            <TextBlock Text="Enregistrement et lecture" FontSize="16" FontWeight="SemiBold" Margin="0,28,0,8"/>
-            <CheckBox Content="Enregistrer les trajets de la souris, pas seulement les clics" IsChecked="{Binding RecordPath}"/>
-            <CheckBox Content="Réduire cette fenêtre pendant l'enregistrement et la lecture" Margin="0,6,0,0" IsChecked="{Binding Minimize}"/>
-            <TextBlock Margin="0,8,0,0" Style="{StaticResource Secondary}" Text="L'enregistrement note aussi les mots de passe tapés, en clair, dans le fichier de la macro."/>
-            <TextBlock Text="Fichiers" FontSize="16" FontWeight="SemiBold" Margin="0,28,0,8"/>
-            <TextBlock Style="{StaticResource Secondary}" Text="Chaque macro est un fichier. Pour en partager une, copier son fichier dans le dossier Macros de l'autre PC, puis relancer AutoClicker."/>
-            <Button Content="Ouvrir le dossier des macros" Margin="0,8,0,0" Click="OpenFolder_Click"/>
-            <TextBlock Margin="0,20,0,0" Style="{StaticResource Secondary}" Text="Pour lancer une macro depuis un raccourci Windows ou le Planificateur de tâches :"/>
-            <TextBox Margin="0,6,0,0" IsReadOnly="True" Text="AutoClicker.exe --play &quot;Nom de la macro&quot;"/>
+            <TextBlock Text="{l:T 'Enregistrement et lecture', 'Recording and playing'}" FontSize="16" FontWeight="SemiBold" Margin="0,28,0,8"/>
+            <CheckBox Content="{l:T 'Enregistrer les trajets de la souris, pas seulement les clics', 'Record mouse paths, not only clicks'}" IsChecked="{Binding RecordPath}"/>
+            <CheckBox Content="{l:T 'Réduire cette fenêtre pendant l\'enregistrement et la lecture', 'Minimise this window while recording and playing'}" Margin="0,6,0,0" IsChecked="{Binding Minimize}"/>
+            <TextBlock Margin="0,8,0,0" Style="{StaticResource Secondary}" Text="{l:T 'L\'enregistrement note aussi les mots de passe tapés, en clair, dans le fichier de la macro.', 'Recording also writes any password you type, in plain text, to the macro file.'}"/>
+            <TextBlock Text="{l:T 'Fichiers', 'Files'}" FontSize="16" FontWeight="SemiBold" Margin="0,28,0,8"/>
+            <TextBlock Style="{StaticResource Secondary}" Text="{l:T 'Chaque macro est un fichier. Pour en partager une, copier son fichier dans le dossier Macros de l\'autre PC, puis relancer AutoClicker.', 'Each macro is a file. To share one, copy its file to the Macros folder on the other PC, then restart AutoClicker.'}"/>
+            <Button Content="{l:T 'Ouvrir le dossier des macros', 'Open the macros folder'}" Margin="0,8,0,0" Click="OpenFolder_Click"/>
+            <TextBlock Margin="0,20,0,0" Style="{StaticResource Secondary}" Text="{l:T 'Pour lancer une macro depuis un raccourci Windows ou le Planificateur de tâches :', 'To run a macro from a Windows shortcut or the Task Scheduler:'}"/>
+            <TextBox Margin="0,6,0,0" IsReadOnly="True" Text="{l:T 'AutoClicker.exe --play &quot;Nom de la macro&quot;', 'AutoClicker.exe --play &quot;Macro name&quot;'}"/>
           </StackPanel>
         </ScrollViewer>
       </TabItem>

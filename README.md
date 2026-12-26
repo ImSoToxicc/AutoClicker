@@ -6,7 +6,7 @@ A small, open-source Windows program that automates the mouse and keyboard in an
 
 ![Macro editor: a timeline of the macro above its list of steps](docs/macros.png)
 
-> The interface is in French. The code, its comments and this page are in English.
+The interface is available in English and French. It follows the language of Windows, and you can change it in *Settings*.
 
 ## Getting started
 
@@ -22,7 +22,7 @@ The program is not signed with a paid certificate, so SmartScreen may show "Wind
 | F8 | Start or finish a recording |
 | F9 | Stop everything immediately |
 
-These can be changed in *Réglages*. While AutoClicker is open, F6, F7 and F8 are reserved for it. F9 only is during an activity.
+These can be changed in *Settings*. While AutoClicker is open, F6, F7 and F8 are reserved for it. F9 only is during an activity.
 
 ## What it can do
 
@@ -52,7 +52,7 @@ An auto-clicker has to listen to the keyboard and simulate input, so you are rig
 - **Your keystrokes are not kept.** Global hooks watch for shortcuts ([`Hooks.cs`](src/Hooks.cs)). Keys are only stored between the moment you start a recording and the moment you stop it, with a banner on screen the whole time.
 - **Recordings are readable files.** Whatever you type while recording is saved as plain text, *passwords included*. Do not record a password, and read a macro before sharing it.
 - **It stays in its folder.** It writes `Macros\`, `reglages.json` (settings) and `trusted.json` (fingerprints of your macros) next to the program. Nothing in the registry, nothing at startup. To uninstall it, delete the folder.
-- **No administrator rights by default.** They are only requested if you click *Passer en administrateur*, which is needed to act on applications that are themselves elevated. Macros then run elevated too, so only do it when you need it.
+- **No administrator rights by default.** They are only requested if you click *Restart as administrator*, which is needed to act on applications that are themselves elevated. Macros then run elevated too, so only do it when you need it.
 - **Macros from other people ask first.** A macro can do anything you can do with a keyboard and mouse, including opening programs. One that was not made on your PC shows what it opens and types, and only plays if you agree. Say no if you do not understand what it does.
 
 As with any software, this is not a guarantee that there are no bugs. If you find a security problem, please [open an issue](https://github.com/ImSoToxicc/AutoClicker/issues).
@@ -79,7 +79,7 @@ You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ```
 dotnet publish src -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o dist
-dotnet run --project tests              # no simulated input, no window
+dotnet run --project tests              # no simulated input, no window (add -- --english or -- --light for the variants)
 dotnet run --project tests -- --live    # real input: takes over the mouse and keyboard for about 30 seconds
 ```
 
@@ -91,6 +91,7 @@ dotnet run --project tests -- --live    # real input: takes over the mouse and k
 | [`Screen.cs`](src/Screen.cs) | Capture the screen, find an image or a colour |
 | [`Model.cs`](src/Model.cs) | Steps, macros, settings, files and trust |
 | [`MainWindow.xaml.cs`](src/MainWindow.xaml.cs), [`StepEditor.cs`](src/StepEditor.cs), [`Visuals.cs`](src/Visuals.cs) | Interface |
+| [`Lang.cs`](src/Lang.cs) | English and French texts |
 
 ## License
 

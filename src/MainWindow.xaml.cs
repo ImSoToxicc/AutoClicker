@@ -37,11 +37,13 @@ public partial class MainWindow : Window
         InitializeComponent();
         Ask = AskInFront;
 
-        ClickButton.ItemsSource = new Dictionary<MouseButton, string> { [MouseButton.Left] = "gauche", [MouseButton.Right] = "droit", [MouseButton.Middle] = "du milieu" };
-        ClickCount.ItemsSource = new Dictionary<int, string> { [1] = "simple", [2] = "double" };
+        ClickButton.ItemsSource = new Dictionary<MouseButton, string> { [MouseButton.Left] = T("gauche", "left"), [MouseButton.Right] = T("droit", "right"), [MouseButton.Middle] = T("du milieu", "middle") };
+        ClickCount.ItemsSource = new Dictionary<int, string> { [1] = T("simple", "single"), [2] = T("double", "double") };
+        LanguageBox.ItemsSource = new Dictionary<string, string> { ["fr"] = "Français", ["en"] = "English" };
+        LanguageBox.SelectedValue = English ? "en" : "fr";
         ClickerForm.DataContext = _settings.Clicker;
         Beat.Follow(_settings.Clicker);
-        foreach (var (text, ms) in new[] { ("1 par s", 1000), ("10 par s", 100), ("50 par s", 20), ("1000 par s", 1) })
+        foreach (var (text, ms) in new[] { (T("1 par s", "1 per s"), 1000), (T("10 par s", "10 per s"), 100), (T("50 par s", "50 per s"), 20), (T("1000 par s", "1000 per s"), 1) })
         {
             var b = new Button { Content = text, FontSize = 12, Padding = new(8, 3, 8, 4), Margin = new(0, 0, 6, 0) };
             b.Click += (_, _) => _settings.Clicker.IntervalMs = ms;
@@ -51,14 +53,14 @@ public partial class MainWindow : Window
         SettingsForm.DataContext = _settings;
         BuildHotkeyRows();
         AdminButton.Visibility = Environment.IsPrivilegedProcess ? Visibility.Collapsed : Visibility.Visible;
-        if (Environment.IsPrivilegedProcess) Title += " (administrateur)";
+        if (Environment.IsPrivilegedProcess) Title += T(" (administrateur)", " (administrator)");
 
         var (macros, broken) = Store.LoadAll();
         foreach (var m in macros) Track(m);
-        if (_macros.Count == 0) CreateMacro("Ma première macro");
+        if (_macros.Count == 0) CreateMacro(T("Ma première macro", "My first macro"));
         MacroList.ItemsSource = _macros;
         MacroList.SelectedItem = _macros.FirstOrDefault(m => m.Name == _settings.LastMacro) ?? _macros[0];
-        if (broken.Count > 0) Say("Fichiers de macro illisibles, laissés tels quels : " + string.Join(", ", broken));
+        if (broken.Count > 0) Say(T("Fichiers de macro illisibles, laissés tels quels : ", "Unreadable macro files, left as they are: ") + string.Join(", ", broken));
 
         _settings.PropertyChanged += (_, _) => { RebuildHotkeys(); SaveSoon(); };
         _settings.Clicker.PropertyChanged += (_, _) => { Refresh(); SaveSoon(); };
@@ -114,10 +116,10 @@ public partial class MainWindow : Window
     // ───────── Global shortcuts ─────────
 
     (string Label, string Property, Func<string> Get)[] FixedHotkeys => [
-        ("Démarrer ou arrêter l'auto-clic", nameof(Settings.HotClicker), () => _settings.HotClicker),
-        ("Jouer ou arrêter la macro affichée", nameof(Settings.HotPlay), () => _settings.HotPlay),
-        ("Commencer ou finir un enregistrement", nameof(Settings.HotRecord), () => _settings.HotRecord),
-        ("Tout arrêter immédiatement", nameof(Settings.HotStop), () => _settings.HotStop)];
+        (T("Démarrer ou arrêter l'auto-clic", "Start or stop the auto-clicker"), nameof(Settings.HotClicker), () => _settings.HotClicker),
+        (T("Jouer ou arrêter la macro affichée", "Play or stop the macro on screen"), nameof(Settings.HotPlay), () => _settings.HotPlay),
+        (T("Commencer ou finir un enregistrement", "Start or finish a recording"), nameof(Settings.HotRecord), () => _settings.HotRecord),
+        (T("Tout arrêter immédiatement", "Stop everything immediately"), nameof(Settings.HotStop), () => _settings.HotStop)];
 
     void BuildHotkeyRows()
     {
@@ -138,11 +140,11 @@ public partial class MainWindow : Window
 
     string? Conflict(string text, string? property, Macro? macro)
     {
-        if (Hotkey.Parse(text) is not { } wanted) return "Cette touche ne peut pas servir de raccourci.";
+        if (Hotkey.Parse(text) is not { } wanted) return T("Cette touche ne peut pas servir de raccourci.", "This key cannot be used as a shortcut.");
         foreach (var (label, p, get) in FixedHotkeys)
-            if (p != property && Hotkey.Parse(get()) == wanted) return $"{text} sert déjà à : {label.ToLower()}.";
+            if (p != property && Hotkey.Parse(get()) == wanted) return $"{text} {T("sert déjà à :", "is already used to:")} {label.ToLower()}.";
         var other = _macros.FirstOrDefault(m => m != macro && Hotkey.Parse(m.Hotkey) == wanted);
-        return other is null ? null : $"{text} lance déjà la macro « {other.Name} ».";
+        return other is null ? null : T($"{text} lance déjà la macro « {other.Name} ».", $"{text} already plays the macro \"{other.Name}\".");
     }
 
     void RebuildHotkeys()
@@ -215,7 +217,7 @@ public partial class MainWindow : Window
         try { Player.Check(macro.Steps); }
         catch (MacroException e)
         {
-            Warn((macro == _macro ? "" : $"« {macro.Name} » : ") + e.Message);
+            Warn((macro == _macro ? "" : T($"« {macro.Name} » : ", $"\"{macro.Name}\": ")) + e.Message);
             if (macro == _macro && e.Step >= 0) Reveal(macro.Steps[e.Step]);
             return;
         }
@@ -235,8 +237,10 @@ public partial class MainWindow : Window
     }
 
     public static string TrustQuestion(Macro m) =>
-        $"La macro « {m.Name} » contient des étapes créées ou modifiées en dehors d'AutoClicker sur ce PC.\n\n"
-        + $"Une macro peut faire tout ce que vous pouvez faire au clavier et à la souris. Celle-ci :\n{m.Abilities()}\n\nLa jouer quand même ?";
+        T($"La macro « {m.Name} » contient des étapes créées ou modifiées en dehors d'AutoClicker sur ce PC.\n\n"
+            + $"Une macro peut faire tout ce que vous pouvez faire au clavier et à la souris. Celle-ci :\n{m.Abilities()}\n\nLa jouer quand même ?",
+          $"The macro \"{m.Name}\" has steps that were made or changed outside AutoClicker on this PC.\n\n"
+            + $"A macro can do anything you can do with a keyboard and mouse. This one:\n{m.Abilities()}\n\nPlay it anyway?");
 
     /// <summary>A macro that came from elsewhere only plays once the user has seen what it does and agreed.</summary>
     bool Approved(Macro macro)
@@ -247,9 +251,9 @@ public partial class MainWindow : Window
         bool agreed;
         try { agreed = Ask(TrustQuestion(macro)); }
         finally { _asking = false; }
-        if (!agreed) { Say("Macro non jouée."); return false; }
+        if (!agreed) { Say(T("Macro non jouée.", "Macro not played.")); return false; }
         try { Store.Trust(macro); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Say("Sauvegarde impossible. " + e.Message); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Say(T("Sauvegarde impossible. ", "Could not save. ") + e.Message); }
         return true;
     }
 
@@ -258,10 +262,10 @@ public partial class MainWindow : Window
         if (_macro is null) return;
         if (!alone) { Play(_macro, Math.Max(0, _macro.Steps.IndexOf(step))); return; }
         CommitFocus();
-        if (!step.Enabled) { Say("Cette étape est désactivée. La réactiver pour la tester."); return; }
+        if (!step.Enabled) { Say(T("Cette étape est désactivée. La réactiver pour la tester.", "This step is disabled. Enable it to test it.")); return; }
         var one = new Macro { Name = step.Title, Speed = _macro.Speed };
         one.Steps.Add(step);
-        if (step.Problem is { } p) { Say("Impossible de tester cette étape : " + p + "."); return; }
+        if (step.Problem is { } p) { Say(T("Impossible de tester cette étape : ", "This step cannot be tested: ") + p + "."); return; }
         if (Approved(_macro)) Play(one);
     }
 
@@ -282,10 +286,10 @@ public partial class MainWindow : Window
 
     void OnRecorded(List<Step> steps)
     {
-        if (steps.Count == 0 || _macro is null) { Say("Rien n'a été enregistré."); return; }
+        if (steps.Count == 0 || _macro is null) { Say(T("Rien n'a été enregistré.", "Nothing was recorded.")); return; }
         Flush();
         foreach (var s in steps) _macro.Steps.Add(s);
-        Say(steps.Count == 1 ? "1 étape enregistrée." : $"{steps.Count} étapes enregistrées.");
+        Say(steps.Count == 1 ? T("1 étape enregistrée.", "1 step recorded.") : T($"{steps.Count} étapes enregistrées.", $"{steps.Count} steps recorded."));
         Tabs.SelectedIndex = 1;
         StepList.ScrollIntoView(steps[0]);
     }
@@ -302,14 +306,14 @@ public partial class MainWindow : Window
     {
         var state = Engine.State;
         bool idle = state == EngineState.Idle;
-        ClickerButton.Content = state is EngineState.Clicking or EngineState.Countdown ? $"Arrêter ({_settings.HotClicker})" : $"Démarrer ({_settings.HotClicker})";
-        PlayButton.Content = state == EngineState.Playing ? $"Arrêter ({_settings.HotPlay})" : $"Jouer ({_settings.HotPlay})";
-        RecordText.Text = state == EngineState.Recording ? $"Terminer ({_settings.HotRecord})" : $"Enregistrer ({_settings.HotRecord})";
+        ClickerButton.Content = (state is EngineState.Clicking or EngineState.Countdown ? T("Arrêter", "Stop") : T("Démarrer", "Start")) + $" ({_settings.HotClicker})";
+        PlayButton.Content = (state == EngineState.Playing ? T("Arrêter", "Stop") : T("Jouer", "Play")) + $" ({_settings.HotPlay})";
+        RecordText.Text = (state == EngineState.Recording ? T("Terminer", "Finish") : T("Enregistrer", "Record")) + $" ({_settings.HotRecord})";
         RecordDot.CornerRadius = new(state == EngineState.Recording ? 2 : 5); // circle: record, square: stop
         ClickerButton.IsEnabled = idle || state is EngineState.Clicking or EngineState.Countdown;
         PlayButton.IsEnabled = idle || state == EngineState.Playing;
         RecordButton.IsEnabled = idle || state == EngineState.Recording;
-        EmptyText.Text = $"Enregistrer ce que vous faites à la souris et au clavier avec {_settings.HotRecord}, ou ajouter les étapes une par une.";
+        EmptyText.Text = T($"Enregistrer ce que vous faites à la souris et au clavier avec {_settings.HotRecord}, ou ajouter les étapes une par une.", $"Record what you do with the mouse and keyboard with {_settings.HotRecord}, or add steps one by one.");
 
         var c = _settings.Clicker;
         Sentence.Text = Describe(c, _settings.HotClicker);
@@ -324,8 +328,15 @@ public partial class MainWindow : Window
 
     static string Describe(ClickerConfig c, string hotkey)
     {
-        string what = c.Target == ClickTarget.Key ? "Touche " + (c.Keys == "" ? "à choisir" : c.Keys)
-            : (c.Count == 2 ? "Double-clic " : "Clic ") + Step.ButtonName(c.Button);
+        if (English)
+        {
+            string action = c.Target == ClickTarget.Key ? "Press " + (c.Keys == "" ? "a key to choose" : c.Keys) : Step.ClickName(c.Count, c.Button);
+            string pace = (c.JitterMs > 0 ? " about every " : " every ") + (c.IntervalMs == 1000 ? "second" : Estimate.Clock(c.IntervalMs));
+            string place = c.Target == ClickTarget.Key ? "" : c.Fixed ? $" at {c.X}, {c.Y}" : " under the cursor";
+            string until = c.Limit > 0 ? $", {c.Limit:N0} times" : c.Mode == ClickMode.Hold ? $", while {hotkey} is held" : ", until stopped";
+            return action + pace + place + until;
+        }
+        string what = c.Target == ClickTarget.Key ? "Touche " + (c.Keys == "" ? "à choisir" : c.Keys) : Step.ClickName(c.Count, c.Button);
         string rhythm = (c.JitterMs > 0 ? " environ toutes les " : " toutes les ") + (c.IntervalMs == 1000 ? "secondes" : Estimate.Clock(c.IntervalMs));
         string where = c.Target == ClickTarget.Key ? "" : c.Fixed ? $" en {c.X}, {c.Y}" : " sous le curseur";
         string end = c.Limit > 0 ? $", {c.Limit:N0} fois" : c.Mode == ClickMode.Hold ? $", tant que {hotkey} est maintenu" : ", jusqu'à l'arrêt";
@@ -336,7 +347,7 @@ public partial class MainWindow : Window
     /// <summary>Keeps the useful shortcuts in sight and up to date.</summary>
     void ShowReminder()
     {
-        var items = new[] { (_settings.HotClicker, "auto-clic"), (_settings.HotPlay, "jouer"), (_settings.HotRecord, "enregistrer"), (_settings.HotStop, "tout arrêter") };
+        var items = new[] { (_settings.HotClicker, T("auto-clic", "auto-click")), (_settings.HotPlay, T("jouer", "play")), (_settings.HotRecord, T("enregistrer", "record")), (_settings.HotStop, T("tout arrêter", "stop everything")) };
         var now = string.Concat(items);
         if (now == _reminder) return;
         _reminder = now;
@@ -357,20 +368,20 @@ public partial class MainWindow : Window
 
     void Tick()
     {
-        string stop = $"{_settings.HotStop} pour arrêter";
+        string stop = T($"{_settings.HotStop} pour arrêter", $"{_settings.HotStop} to stop");
         switch (Engine.State)
         {
-            case EngineState.Countdown: _overlay.Say($"L'auto-clic démarre dans {Engine.CountdownLeft} s", stop, false); break;
+            case EngineState.Countdown: _overlay.Say(T($"L'auto-clic démarre dans {Engine.CountdownLeft} s", $"Auto-clicking starts in {Engine.CountdownLeft} s"), stop, false); break;
             case EngineState.Clicking:
-                ClicksText.Text = $"{Engine.Clicks:N0} {(Engine.Clicks < 2 ? "répétition" : "répétitions")}";
+                ClicksText.Text = $"{Engine.Clicks:N0} {(Engine.Clicks < 2 ? T("répétition", "repeat") : T("répétitions", "repeats"))}";
                 Beat.Sweep(true);
-                _overlay.Say("Auto-clic en cours", stop, false); break;
+                _overlay.Say(T("Auto-clic en cours", "Auto-clicking"), stop, false); break;
             case EngineState.Playing:
                 var m = Engine.Playing;
-                string lap = m is null || m.Repeat == 1 ? "" : m.Repeat == 0 ? $", tour {Engine.Lap}" : $", tour {Engine.Lap} sur {m.Repeat}";
-                _overlay.Say($"Lecture de « {m?.Name} »{lap}", stop, false);
+                string lap = m is null || m.Repeat == 1 ? "" : T(", tour ", ", round ") + Engine.Lap + (m.Repeat == 0 ? "" : T(" sur ", " of ") + m.Repeat);
+                _overlay.Say(T($"Lecture de « {m?.Name} »", $"Playing \"{m?.Name}\"") + lap, stop, false);
                 Light(Engine.CurrentStep); break;
-            case EngineState.Recording: _overlay.Say($"Enregistrement en cours, {Engine.Elapsed:m\\:ss}", $"{_settings.HotRecord} pour terminer", true); break;
+            case EngineState.Recording: _overlay.Say(T($"Enregistrement en cours, {Engine.Elapsed:m\\:ss}", $"Recording, {Engine.Elapsed:m\\:ss}"), T($"{_settings.HotRecord} pour terminer", $"{_settings.HotRecord} to finish"), true); break;
             case EngineState.Idle when Environment.TickCount64 >= _noticeUntil: _live.Stop(); _overlay.Hide(); break;
         }
     }
@@ -407,14 +418,22 @@ public partial class MainWindow : Window
 
     async void PickClicker_Click(object s, RoutedEventArgs e)
     {
-        if (await Picker.Point(this, "Cliquer à l'endroit voulu") is not var (x, y, _)) return;
+        if (await Picker.Point(this, T("Cliquer à l'endroit voulu", "Click the place you want")) is not var (x, y, _)) return;
         (_settings.Clicker.X, _settings.Clicker.Y, _settings.Clicker.Fixed) = (x, y, true);
     }
 
     void Admin_Click(object s, RoutedEventArgs e)
     {
         CommitFocus(); Flush();
-        if (!App.RestartElevated()) Say("Passage en administrateur annulé.");
+        if (!App.Restart(elevated: true)) Say(T("Passage en administrateur annulé.", "Restart as administrator cancelled."));
+    }
+
+    void Language_Changed(object s, SelectionChangedEventArgs e)
+    {
+        if (LanguageBox.SelectedValue is not string code || code == (English ? "en" : "fr")) return;
+        _settings.Language = code;
+        CommitFocus(); Flush();
+        App.Restart(elevated: false); // every text is read again at startup
     }
 
     void OpenFolder_Click(object s, RoutedEventArgs e) => Process.Start(new ProcessStartInfo(Store.MacroDir) { UseShellExecute = true })?.Dispose();
@@ -444,11 +463,11 @@ public partial class MainWindow : Window
             _settings.LastMacro = _macro?.Name ?? "";
             Store.Save(_settings);
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Say("Sauvegarde impossible. " + e.Message); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Say(T("Sauvegarde impossible. ", "Could not save. ") + e.Message); }
     }
 
-    void Undo() => Travel(_undo, _redo, "Rien à annuler.");
-    void Redo() => Travel(_redo, _undo, "Rien à rétablir.");
+    void Undo() => Travel(_undo, _redo, T("Rien à annuler.", "Nothing to undo."));
+    void Redo() => Travel(_redo, _undo, T("Rien à rétablir.", "Nothing to redo."));
 
     /// <summary>Restores a past state of the macro and keeps the current one on the other stack.</summary>
     void Travel(Stack<string> from, Stack<string> to, string nothing)
@@ -466,7 +485,7 @@ public partial class MainWindow : Window
         foreach (var s in old.Steps) _macro.Steps.Add(s);
         _saved = Json.Write(_macro);
         try { Store.Save(_macro); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Say("Sauvegarde impossible. " + e.Message); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Say(T("Sauvegarde impossible. ", "Could not save. ") + e.Message); }
         StepList.SelectedIndex = Math.Min(at, _macro.Steps.Count - 1);
     }
 
@@ -509,7 +528,7 @@ public partial class MainWindow : Window
         Refresh();
     }
 
-    void NewMacro_Click(object s, RoutedEventArgs e) => Show(CreateMacro("Nouvelle macro"));
+    void NewMacro_Click(object s, RoutedEventArgs e) => Show(CreateMacro(T("Nouvelle macro", "New macro")));
     void MacroList_DoubleClick(object s, MouseButtonEventArgs e)
     {
         // Only on a name, not on the empty area or the scroll bar.
@@ -532,10 +551,10 @@ public partial class MainWindow : Window
     {
         if (_macro is null) return;
         var box = new TextBox { Text = _macro.Name, MinWidth = 300 };
-        var ok = new Button { Content = "Renommer", IsDefault = true, Margin = new(0, 16, 0, 0), HorizontalAlignment = HorizontalAlignment.Right };
+        var ok = new Button { Content = T("Renommer", "Rename"), IsDefault = true, Margin = new(0, 16, 0, 0), HorizontalAlignment = HorizontalAlignment.Right };
         var dialog = new Window
         {
-            Title = "Renommer la macro", Owner = this, WindowStartupLocation = WindowStartupLocation.CenterOwner, ResizeMode = ResizeMode.NoResize,
+            Title = T("Renommer la macro", "Rename the macro"), Owner = this, WindowStartupLocation = WindowStartupLocation.CenterOwner, ResizeMode = ResizeMode.NoResize,
             SizeToContent = SizeToContent.WidthAndHeight, ShowInTaskbar = false, Content = new StackPanel { Margin = new(20), Children = { box, ok } },
         };
         dialog.PreviewKeyDown += (_, k) => { if (k.Key == Key.Escape) dialog.Close(); };
@@ -554,24 +573,24 @@ public partial class MainWindow : Window
             var name = wanted.Equals(_macro.Name, StringComparison.OrdinalIgnoreCase) ? wanted : Store.FreeName(wanted);
             Store.Rename(_macro, name);
         }
-        catch (Exception x) when (x is IOException or UnauthorizedAccessException) { Say("Impossible de renommer. " + x.Message); }
+        catch (Exception x) when (x is IOException or UnauthorizedAccessException) { Say(T("Impossible de renommer. ", "Could not rename. ") + x.Message); }
     }
 
     void DeleteMacro()
     {
         if (_macro is not { } m || Engine.Playing == m) return;
-        if (MessageBox.Show(this, $"Supprimer la macro « {m.Name} » ? Son fichier ira dans la corbeille.", "AutoClicker", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
+        if (MessageBox.Show(this, T($"Supprimer la macro « {m.Name} » ? Son fichier ira dans la corbeille.", $"Delete the macro \"{m.Name}\"? Its file will go to the recycle bin."), "AutoClicker", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
         Flush();
         try
         {
             Microsoft.VisualBasic.FileIO.FileSystem.DeleteFile(Store.FileOf(m.Name),
                 Microsoft.VisualBasic.FileIO.UIOption.OnlyErrorDialogs, Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin);
         }
-        catch (Exception x) when (x is IOException or UnauthorizedAccessException or OperationCanceledException) { Say("Suppression impossible. " + x.Message); return; }
+        catch (Exception x) when (x is IOException or UnauthorizedAccessException or OperationCanceledException) { Say(T("Suppression impossible. ", "Could not delete. ") + x.Message); return; }
         int at = _macros.IndexOf(m);
         _macro = null; // the file is gone: do not write it again
         _macros.Remove(m);
-        if (_macros.Count == 0) CreateMacro("Nouvelle macro");
+        if (_macros.Count == 0) CreateMacro(T("Nouvelle macro", "New macro"));
         MacroList.SelectedIndex = Math.Min(at, _macros.Count - 1);
         RebuildHotkeys();
     }
@@ -642,12 +661,12 @@ public partial class MainWindow : Window
     void ShowPalette()
     {
         CommitFocus();
-        var panel = new StackPanel { Children = { new TextBlock { Text = "Ajouter une étape", FontSize = 18, FontWeight = FontWeights.SemiBold } } };
+        var panel = new StackPanel { Children = { new TextBlock { Text = T("Ajouter une étape", "Add a step"), FontSize = 18, FontWeight = FontWeights.SemiBold } } };
         if (StepList.SelectedItems.Count > 0) panel.Children.Add(new TextBlock
         {
             Style = (Style)FindResource("Secondary"), Margin = new(0, 6, 0, 0),
-            Text = StepList.SelectedItems.Count == 1 ? $"Elle sera placée après l'étape {Selected()[0].Number}."
-                : $"{StepList.SelectedItems.Count} étapes sélectionnées : une boucle ou une condition les entourera.",
+            Text = StepList.SelectedItems.Count == 1 ? T($"Elle sera placée après l'étape {Selected()[0].Number}.", $"It will go after step {Selected()[0].Number}.")
+                : T($"{StepList.SelectedItems.Count} étapes sélectionnées : une boucle ou une condition les entourera.", $"{StepList.SelectedItems.Count} steps selected: a loop or condition will wrap them."),
         });
         void Group(string name, string brush, params (string, Kind)[] items)
         {
@@ -674,13 +693,13 @@ public partial class MainWindow : Window
                 panel.Children.Add(b);
             }
         }
-        Group("Souris", "Mouse", ("Clic", Kind.Click), ("Déplacer la souris", Kind.Move), ("Glisser-déposer", Kind.Drag), ("Molette", Kind.Wheel),
-            ("Cliquer sur une image", Kind.ClickImage), ("Enfoncer un bouton", Kind.MouseDown), ("Relâcher un bouton", Kind.MouseUp));
-        Group("Attente", "Wait", ("Pause", Kind.Wait), ("Attendre une couleur", Kind.WaitColor), ("Attendre une image", Kind.WaitImage));
-        Group("Clavier", "Keyboard", ("Appuyer sur une touche", Kind.Key), ("Écrire un texte", Kind.Text), ("Enfoncer une touche", Kind.KeyDown), ("Relâcher une touche", Kind.KeyUp));
-        Group("Boucles et conditions", "Logic", ("Répéter", Kind.Loop), ("Sortir de la boucle", Kind.Break), ("Si une couleur…", Kind.IfColor),
-            ("Si une image…", Kind.IfImage), ("Sinon", Kind.Else), ("Arrêter la macro", Kind.Stop));
-        Group("Applications", "App", ("Activer une fenêtre", Kind.Window), ("Ouvrir un programme ou un site", Kind.Run));
+        Group(T("Souris", "Mouse"), "Mouse", (T("Clic", "Click"), Kind.Click), (T("Déplacer la souris", "Move the mouse"), Kind.Move), (T("Glisser-déposer", "Drag and drop"), Kind.Drag), (T("Molette", "Wheel"), Kind.Wheel),
+            (T("Cliquer sur une image", "Click on an image"), Kind.ClickImage), (T("Enfoncer un bouton", "Hold a button"), Kind.MouseDown), (T("Relâcher un bouton", "Release a button"), Kind.MouseUp));
+        Group(T("Attente", "Waiting"), "Wait", ("Pause", Kind.Wait), (T("Attendre une couleur", "Wait for a colour"), Kind.WaitColor), (T("Attendre une image", "Wait for an image"), Kind.WaitImage));
+        Group(T("Clavier", "Keyboard"), "Keyboard", (T("Appuyer sur une touche", "Press a key"), Kind.Key), (T("Écrire un texte", "Type text"), Kind.Text), (T("Enfoncer une touche", "Hold a key"), Kind.KeyDown), (T("Relâcher une touche", "Release a key"), Kind.KeyUp));
+        Group(T("Boucles et conditions", "Loops and conditions"), "Logic", (T("Répéter", "Repeat"), Kind.Loop), (T("Sortir de la boucle", "Leave the loop"), Kind.Break), (T("Si une couleur…", "If a colour…"), Kind.IfColor),
+            (T("Si une image…", "If an image…"), Kind.IfImage), (T("Sinon", "Otherwise"), Kind.Else), (T("Arrêter la macro", "Stop the macro"), Kind.Stop));
+        Group(T("Applications", "Applications"), "App", (T("Activer une fenêtre", "Bring a window forward"), Kind.Window), (T("Ouvrir un programme ou un site", "Open a program or website"), Kind.Run));
         Editor.Content = panel;
         EditorScroll.ScrollToTop();
     }
@@ -841,7 +860,7 @@ public partial class MainWindow : Window
     {
         if (Selected() is not { Count: > 0 } s) return;
         try { Clipboard.SetText(_copied = Json.Write(s)); }
-        catch (System.Runtime.InteropServices.COMException) { Say("Le presse-papiers est occupé par une autre application. Réessayer."); }
+        catch (System.Runtime.InteropServices.COMException) { Say(T("Le presse-papiers est occupé par une autre application. Réessayer.", "The clipboard is in use by another application. Try again.")); }
     }
 
     void Paste()
@@ -855,7 +874,7 @@ public partial class MainWindow : Window
             if (list != null) Store.CheckSteps(list);
         }
         catch (Exception e) when (e is JsonException or System.Runtime.InteropServices.COMException) { list = null; }
-        if (list is not { Count: > 0 }) { Say("Le presse-papiers ne contient pas d'étapes."); return; }
+        if (list is not { Count: > 0 }) { Say(T("Le presse-papiers ne contient pas d'étapes.", "The clipboard does not contain any steps.")); return; }
         Flush();
         if (text != _copied) _macro.Trusted = false; // steps copied from a web page or a chat
         var selected = Selected();

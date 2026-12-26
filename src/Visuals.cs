@@ -84,14 +84,15 @@ public readonly record struct Estimate(double Ms, bool Endless, bool AtLeast)
     {
         if (m.Steps.Count == 0) return "";
         var e = Once(m.Steps);
-        var steps = m.Steps.Count == 1 ? "1 étape" : $"{m.Steps.Count} étapes";
-        if (e.Endless) return steps + ", sans fin";
-        var one = (e.AtLeast ? "au moins " : "environ ") + Clock(e.Ms / m.Speed);
+        var steps = m.Steps.Count == 1 ? T("1 étape", "1 step") : T($"{m.Steps.Count} étapes", $"{m.Steps.Count} steps");
+        if (e.Endless) return steps + T(", sans fin", ", endless");
+        string about = e.AtLeast ? T("au moins ", "at least ") : T("environ ", "about ");
+        var one = about + Clock(e.Ms / m.Speed);
         return m.Repeat switch
         {
             1 => $"{steps}, {one}",
-            0 => $"{steps}, {one} par tour, sans fin",
-            _ => $"{steps}, {(e.AtLeast ? "au moins " : "environ ")}{Clock((e.Ms + m.GapMs) / m.Speed * m.Repeat - m.GapMs / m.Speed)} pour {m.Repeat} tours",
+            0 => $"{steps}, {one} {T("par tour, sans fin", "per round, endless")}",
+            _ => $"{steps}, {about}{Clock((e.Ms + m.GapMs) / m.Speed * m.Repeat - m.GapMs / m.Speed)} {T("pour", "for")} {m.Repeat} {T("tours", "rounds")}",
         };
     }
 }

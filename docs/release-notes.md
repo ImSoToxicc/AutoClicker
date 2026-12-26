@@ -1,6 +1,6 @@
 First public release.
 
-**Download `AutoClicker.exe` below, put it in a folder of its own, and run it.** Nothing to install, apart from the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (x64) if Windows asks for it. Windows 11, 64-bit (Windows 10 should work but has not been tested). The interface is in French.
+**Download `AutoClicker.exe` below, put it in a folder of its own, and run it.** Nothing to install, apart from the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (x64) if Windows asks for it. Windows 11, 64-bit (Windows 10 should work but has not been tested). The interface is in English or French, following Windows; you can change it in *Settings*.
 
 **What to expect on first launch**
 
