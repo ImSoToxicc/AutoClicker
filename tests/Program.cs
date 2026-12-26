@@ -20,6 +20,7 @@ static partial class Program
     static int Main(string[] args)
     {
         Console.OutputEncoding = System.Text.Encoding.UTF8;
+        App.SpeakFrench();
         if (args is ["--target"]) { Target.Run(TargetTitle); return 0; }
         if (args.Contains("--live")) Live(); // never by default
         else { Pure(); Offline(); Ui(args.FirstOrDefault(a => a.StartsWith("--images="))?[9..], args.Contains("--light")); }
@@ -30,6 +31,7 @@ static partial class Program
     static void Check(string name, bool ok, object? got = null)
     {
         if (!ok) _failed++;
+        if (!ok && Environment.GetEnvironmentVariable("GITHUB_ACTIONS") != null) Console.WriteLine($"::error::{name} ({got})"); // shown on the run page
         Console.WriteLine($"{(ok ? "ok   " : "ÉCHEC")} {name}{(ok ? "" : "   obtenu : " + got)}");
     }
 

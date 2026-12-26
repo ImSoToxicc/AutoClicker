@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Windows;
 
@@ -8,8 +9,16 @@ public partial class App : Application
     static Mutex? _single;
     static EventWaitHandle? _show;
 
+    /// <summary>The interface is in French, so numbers are too, whatever the language of Windows.</summary>
+    public static void SpeakFrench()
+    {
+        var french = CultureInfo.GetCultureInfo("fr-FR");
+        CultureInfo.CurrentCulture = CultureInfo.DefaultThreadCurrentCulture = french;
+    }
+
     protected override void OnStartup(StartupEventArgs e)
     {
+        SpeakFrench();
         base.OnStartup(e);
         DispatcherUnhandledException += (_, x) =>
         {
